@@ -151,3 +151,32 @@
                       stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset .9s ease, opacity .15s; }
 .explainer .ov-new .ov-path { stroke: #0F4C81; }
 .explainer .ov-click.show .ov-path { stroke-dashoffset: 0; opacity: 1; }
+
+/* ---------- radius vs diameter animation ---------- */
+.explainer .circanim .ca-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.explainer .circanim .ca-col { text-align: center; }
+.explainer .circanim svg { width: 100%; max-height: 320px; display: block; }
+.explainer .circanim .ca-head { font-family: var(--sans); font-size: .85rem; color: var(--ink); margin: 0 0 .3rem; }
+.explainer .circanim .ca-head span { color: var(--ink-2); }
+.explainer .circanim .verdict { display: inline-block; margin-top: .3rem; min-width: 15rem; }
+.explainer .circanim .ca-foot { display: flex; justify-content: space-between; align-items: center; margin-top: .6rem;
+                                font-family: var(--sans); font-size: .78rem; color: var(--ink-2); }
+@media (max-width: 560px) { .explainer .circanim .ca-row { grid-template-columns: 1fr; } }
+
+/* ---------- real forests ---------- */
+.explainer .worldfig .wf-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: .8rem; }
+.explainer .worldfig .wf-card { background: #fff; border: 1px solid var(--rule); border-radius: 6px; padding: .5rem .6rem .6rem; }
+.explainer .worldfig svg { width: 100%; display: block; }
+.explainer .worldfig .wf-forest { fill: var(--forest); stroke: var(--edge); stroke-width: 1; stroke-linejoin: round; }
+.explainer .worldfig .wf-disc { fill: none; stroke: var(--ink-2); stroke-width: 1.2; stroke-dasharray: 3 2; }
+.explainer .worldfig .wf-diam { stroke: var(--escape); stroke-width: 1.6; stroke-linecap: round; }
+.explainer .worldfig .wf-bar { stroke: var(--ink); stroke-width: 1.5; }
+.explainer .worldfig svg text { font-size: 9px; }
+.explainer .worldfig .wf-name { font-family: var(--serif); font-weight: 600; font-size: .95rem; margin-top: .2rem; }
+.explainer .worldfig .wf-name span { font-family: var(--sans); font-weight: 400; font-size: .7rem; color: var(--ink-2); margin-left: .2rem; }
+.explainer .worldfig .wf-ans { font-family: var(--sans); font-size: .78rem; color: var(--ink); margin-top: .15rem; }
+.explainer .worldfig .wf-who { font-family: var(--sans); font-size: .68rem; color: var(--ink-2); margin-top: .15rem; }
+.explainer .worldfig .wf-legend { font-family: var(--sans); font-size: .72rem; color: var(--ink-2); margin-bottom: .6rem; }
+.explainer .worldfig .wf-k { display: inline-block; width: 1.4rem; height: 0; vertical-align: middle; margin-right: .2rem; }
+.explainer .worldfig .wf-k.disc { border-top: 1.5px dashed var(--ink-2); }
+.explainer .worldfig .wf-k.diam { border-top: 2px solid var(--escape); }

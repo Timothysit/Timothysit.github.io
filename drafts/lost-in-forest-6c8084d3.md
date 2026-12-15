@@ -1,8 +1,8 @@
 ---
-layout: explainer
 permalink: /d/6c8084d3/
 date: 2026-12-14
 sitemap: false
+layout: explainer
 title: Lost in a forest
 kicker: Geometry · Puzzles
 dek: You don't know where you are or which way you're facing. What's the shortest walk that is guaranteed to get you out?
@@ -48,11 +48,11 @@ Start with the round forest, one kilometre across. Your first instinct is probab
 
 Let's try a guess: half a kilometre, the radius of the forest. If you happen to wake up right in the centre, that's just enough. Whichever way you're facing, half a kilometre takes you to the edge.
 
-{% include lost-in-forest/fig-walk.html id="circle" shape="circle" caption="<b>Figure 2.</b> A straight walk in a round forest, one kilometre across. A walk that reaches the edge turns <span class='escape'>blue</span>; the dashed part is the walk you no longer need, because you're already out. A walk that ends among the trees is <span class='fail'>red</span>. Faint lines are earlier attempts." %}
+{% include lost-in-forest/fig-circle-anim.html caption="<b>Figure 2.</b> A straight walk in a round forest one kilometre across, slid to different starting points and then turned at the very edge. When the walk reaches the edge it turns <span class='escape'>blue</span>, and the dashed part is the bit of the walk that is already outside the forest. When it ends among the trees it is <span class='fail'>red</span>. Left: the radius gets you out from the centre, but not from everywhere. Right: the diameter always reaches the edge. Even in the closest call, starting right at the edge and heading through the centre, it ends exactly on the far side. Turn it any other way and more of it sticks out." %}
 
-But you don't know that you're in the centre. Press *Try other starts* and the same half-kilometre walk is tried from other places, facing other directions. Often you still get out, but plenty of times the walk runs out while you're still among the trees. A plan that only works sometimes isn't good enough.
+But you don't know that you're in the centre. The left of Figure 2 slides the same half-kilometre walk to other starting points. From some of them you still get out, but from others the walk runs out while you're still among the trees. A plan that only works sometimes isn't good enough.
 
-So how long does the straight walk need to be? A bit of high-school geometry answers this. The longest straight line that fits inside a circle is a **diameter**. A straight walk that is even a hair longer than the diameter can't fit inside the forest, wherever you put it and whichever way you point it. That means it must cross the edge somewhere along the way. Switch the figure to *Diameter* and try to find a start that keeps you trapped: there isn't one.
+So how long does the straight walk need to be? A bit of high-school geometry answers this. The longest straight line that fits inside a circle is a **diameter**. A straight walk that is even a hair longer than the diameter can't fit inside the forest, wherever you put it and whichever way you point it. That means it must cross the edge somewhere along the way. On the right of Figure 2, the one-kilometre walk slides through the same starting points, and wherever it goes a piece of it sticks out past the edge. Even in the closest call, starting right at the edge of the forest and heading through the centre, the walk reaches all the way to the far side. Turn it any other way and even more of it sticks out.
 <span class="sidenote">Strictly speaking, a walk of exactly one diameter could line up with a diameter of the forest and end right on the far edge, touching it rather than crossing it. Walking a hair further settles it.</span>
 
 Explain why bending never helps in a disk: a bent path of length L always fits somewhere a straight one doesn't.
@@ -118,6 +118,23 @@ These results are new and have not yet been peer reviewed. The proofs were devel
 | Long symmetric trapezoids, width 1 | Zalgaller's curve | ≈ 2.278 | this work |
 
 Link to the paper and code here.
+{: .todo}
+
+## <span class="num">04</span>What about real forests?
+
+Real forests aren't circles, rectangles or triangles. Their edges wander around fields, rivers and villages, and some come in several pieces. Figure 7 shows the outlines of eight forests, from a small wood in Romania to a national park in California.
+
+Nobody knows the shortest escape walk for any of these shapes, and nobody is likely to work it out exactly. But two simple ideas from earlier pin the answer between a lower and an upper limit.
+
+**The lower limit: the widest circle that fits inside.** Any walk stays within half its length of its own midpoint. So a walk shorter than the diameter of a circle can always be tucked inside that circle. If a circle 2 km across fits inside the forest, no walk shorter than 2 km can be guaranteed to get you out.
+
+**The upper limit: the easier of two walks we already know.** A straight walk longer than the **greatest distance across** the forest, between its two points farthest apart, can't fit inside, so it always gets you out; that's the circle argument again. And every forest fits inside some strip, as wide as the forest is at its narrowest. Zalgaller's walk gets out of any strip, so it gets you out of the forest too, at 2.278 times that width. Whichever of these two is shorter gives the upper limit.
+
+{% include lost-in-forest/fig-world.html caption="<b>Figure 7.</b> Eight real forests, each drawn at its own scale. The dashed circle is the widest circle that fits inside, which sets the lower limit on the escape walk. The blue line joins the two points farthest apart; in a forest with dents it can pass outside the trees. The upper limit is the shorter of that distance and 2.278 times the forest's narrowest width. Where an outline is in several pieces, only the largest is shown and used. Outlines are the boundaries mapped in OpenStreetMap (© OpenStreetMap contributors), mostly national parks and reserves, and include some fields and villages; clearings are filled in." %}
+
+For a compact forest like Sherwood, the two limits are close: the answer is somewhere between 2.2 and 3.5 km. For long, thin forests the straight walk is wasteful. Redwood National Park is about 77 km from end to end, but it fits between two parallel lines 17 km apart, so Zalgaller's walk gets you out in at most 38 km, half the length of the straight walk.
+
+Say what the reader should take from this, e.g. how far the limits are apart in practice, or which real forest is closest to a solved shape.
 {: .todo}
 
 ## References

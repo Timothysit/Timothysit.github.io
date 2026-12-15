@@ -32,6 +32,105 @@ function seg(id, onChange) {
   });
 }
 
+/* ============ Radius vs diameter: a straight walk sliding around a round forest ============
+   Markup: _includes/lost-in-forest/fig-circle-anim.html. The walk's start slides through a few points, ends up at the
+   very edge of the forest, and turns there. Both panels show the same start and heading. */
+(function () {
+  const fig = document.getElementById("circanim");
+  if (!fig) return;
+  const R = 0.5, TURN = 45;
+  // Key frames: [seconds to get here, x, y, heading in degrees (0 = east, positive = clockwise on screen), note]
+  const KEYS = [
+    [0,   0,     0,    0,     "Starting in the centre"],
+    [1.4, 0,     0,    0,     "Starting in the centre"],
+    [1.6, 0.22, -0.1,  0,     "Sliding the start around…"],
+    [1.8, -0.2,  0.14, 0,     "Sliding the start around…"],
+    [1.6, -R,    0,    0,     "Sliding the start to the edge…"],
+    [1.4, -R,    0,    0,     "Starting right at the edge: the closest call"],
+    [1.8, -R,    0,    TURN,  "Turning at the edge…"],
+    [3.0, -R,    0,   -TURN,  "Turning at the edge…"],
+    [1.8, -R,    0,    0,     "Turning at the edge…"],
+    [0.8, -R,    0,    0,     "Starting right at the edge: the closest call"],
+    [1.8, 0,     0,    0,     "…and back to the centre"],
+  ];
+  const times = []; KEYS.reduce((t, k, i) => (times[i] = t + k[0]), 0);
+  const TOTAL = times[times.length - 1];
+  const ease = x => x * x * (3 - 2 * x);
+  function pose(c) {
+    let i = 1; while (i < KEYS.length - 1 && c > times[i]) i++;
+    const A = KEYS[i - 1], B = KEYS[i], f = ease(Math.min(1, Math.max(0, (c - times[i - 1]) / (B[0] || 1))));
+    const lerp = j => A[j] + (B[j] - A[j]) * f, deg = lerp(3) * Math.PI / 180;
+    return { s: [lerp(1), lerp(2)], u: [Math.cos(deg), Math.sin(deg)], note: B[4] };
+  }
+  const exitT = (s, [a, b]) => { const p = s[0] * a + s[1] * b, c = s[0] ** 2 + s[1] ** 2 - R * R; return -p + Math.sqrt(Math.max(0, p * p - c)); };
+  const step = fig.querySelector('[data-role="step"]'), btn = fig.querySelector('[data-role="play"]');
+
+  const panels = [...fig.querySelectorAll(".ca-col")].map(col => {
+    const svg = col.querySelector("svg");
+    svg.setAttribute("viewBox", "-0.62 -0.76 1.94 1.52");
+    el("circle", { r: R, fill: C.forest, stroke: C.edge, "stroke-width": 0.008 }, svg);
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const deco = el("g", { opacity: 0.5 }, svg);
+    for (let i = 0; i < 70; i++) {
+      const r = R * Math.sqrt(0.95 * rnd()), a = 2 * Math.PI * rnd(), x = r * Math.cos(a), y = r * Math.sin(a);
+      el("path", { d: `M${x},${y - 0.012} l0.01,0.018 h-0.02 Z`, fill: "#A9C6A2" }, deco);
+    }
+    return { L: +col.dataset.len, live: el("g", {}, svg), verdict: col.querySelector('[data-role="verdict"]') };
+  });
+  // q: unit offset from the anchor point; the text grows away from the anchor in that direction
+  const label = (g, x, y, text, color, q = [0, -1]) =>
+    el("text", { transform: `translate(${x},${y}) scale(0.0045)`, "text-anchor": q[0] > 0.3 ? "start" : q[0] < -0.3 ? "end" : "middle",
+                 style: `fill:${color};font-weight:700;font-size:12px` }, g).textContent = text;
+
+  function draw(P, { s, u }) {
+    const g = P.live; g.innerHTML = "";
+    const te = exitT(s, u), out = te <= P.L + 1e-9, spare = P.L - te;
+    const at = t => [s[0] + t * u[0], s[1] + t * u[1]], e = at(P.L), x = at(Math.min(te, P.L));
+    const col = out ? C.escape : C.fail, [ux, uy] = u;
+    el("line", { x1: s[0], y1: s[1], x2: x[0], y2: x[1], stroke: col, "stroke-width": 0.016, "stroke-linecap": "round" }, g);
+    if (out && spare > 0.004)   // the part of the walk that is already outside the forest
+      el("line", { x1: x[0], y1: x[1], x2: e[0], y2: e[1], stroke: col, "stroke-opacity": 0.55, "stroke-width": 0.012, "stroke-dasharray": "0.022 0.016" }, g);
+    const tip = [e[0] + 0.03 * ux, e[1] + 0.03 * uy], back = [e[0] - 0.015 * ux, e[1] - 0.015 * uy];
+    el("path", { d: `M${tip} L${back[0] - 0.024 * uy},${back[1] + 0.024 * ux} L${back[0] + 0.024 * uy},${back[1] - 0.024 * ux} Z`,
+                 fill: col, "fill-opacity": out && spare > 0.004 ? 0.6 : 1 }, g);
+    el("circle", { cx: s[0], cy: s[1], r: 0.022, fill: "#fff", stroke: C.ink, "stroke-width": 0.008 }, g);
+    if (out) {
+      el("circle", { cx: x[0], cy: x[1], r: 0.04, fill: "none", stroke: C.escape, "stroke-width": 0.008 }, g);
+      // label just outside the forest, beside the exit point, on the side away from the walk
+      // label beside the exit, off the line of the walk: perpendicular to it, on the side facing up the screen
+      const k = ux >= 0 ? 1 : -1, q = [k * uy, -k * ux], n = [x[0] / R, x[1] / R];
+      label(g, x[0] + 0.085 * q[0] + 0.03 * n[0], x[1] + 0.085 * q[1] + 0.03 * n[1] + 0.016, "out!", C.escape, q);
+    } else {
+      const k = ux >= 0 ? 1 : -1, q = [k * uy, -k * ux];
+      label(g, e[0] + 0.07 * q[0], e[1] + 0.07 * q[1] + 0.016, "still lost", C.fail, q);
+    }
+    P.verdict.className = "verdict " + (out ? "ok" : "no");
+    P.verdict.textContent = out ? (spare > 0.004 ? `Gets out, with ${spare.toFixed(2)} km to spare` : "Gets out, only just: it ends on the edge")
+                                : `Still lost, ${(R - Math.hypot(...e)).toFixed(2)} km from the edge`;
+  }
+
+  let clock = 0, last = null, playing = false, raf = null;
+  function frame(now) {
+    clock += last == null ? 0 : Math.min(0.25, (now - last) / 1000); last = now;
+    const q = pose(clock % TOTAL);
+    panels.forEach(P => draw(P, q));
+    step.textContent = q.note;
+    if (playing) raf = requestAnimationFrame(frame);
+  }
+  function play() { if (playing) return; playing = true; last = null; btn.textContent = "Pause"; raf = requestAnimationFrame(frame); }
+  function pause() { playing = false; cancelAnimationFrame(raf); btn.textContent = "Play"; }
+  btn.addEventListener("click", () => (playing ? pause() : play()));
+
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {   // no motion: the closest call
+    panels.forEach(P => draw(P, pose(times[5])));
+    step.textContent = "Starting right at the edge: the closest call"; btn.hidden = true;
+    return;
+  }
+  panels.forEach(P => draw(P, pose(0)));
+  step.textContent = KEYS[0][4];
+  new IntersectionObserver(es => es.forEach(e => (e.isIntersecting ? play() : pause())), { threshold: 0.35 }).observe(fig);
+})();
+
 /* ============ Straight-walk figures (round forest, small rectangle) ============
    Markup: _includes/lost-in-forest/fig-walk.html. One walker follows a straight walk of a chosen length. */
 
